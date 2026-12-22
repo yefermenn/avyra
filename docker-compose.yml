@@ -1,0 +1,22 @@
+# Avyra detrás de Nginx Proxy Manager.
+# El contenedor no publica puertos: NPM lo alcanza por la red compartida
+# usando el nombre "avyra" y el puerto 80.
+services:
+  avyra:
+    build:
+      context: .
+      args:
+        SITE_URL: https://avyra.cuenta.dpdns.org
+    image: avyra-web:latest
+    container_name: avyra
+    restart: unless-stopped
+    networks:
+      - proxy
+
+networks:
+  proxy:
+    # Nombre de la red donde está Nginx Proxy Manager. Revísalo con:
+    #   docker network ls
+    # y ajústalo con la variable NPM_NETWORK si no es "npm_default".
+    name: ${NPM_NETWORK:-npm_default}
+    external: true

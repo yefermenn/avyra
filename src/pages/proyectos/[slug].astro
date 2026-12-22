@@ -1,0 +1,515 @@
+---
+import type { GetStaticPaths } from 'astro';
+import { getCollection, render, type CollectionEntry } from 'astro:content';
+import { Image } from 'astro:assets';
+import Layout from '../../layouts/Layout.astro';
+import Button from '../../components/Button.astro';
+import Ornament from '../../components/Ornament.astro';
+import ImagePlaceholder from '../../components/ImagePlaceholder.astro';
+
+export const getStaticPaths = (async () => {
+	const projects = await getCollection('proyectos');
+	return projects.map((project) => ({ params: { slug: project.id }, props: { project } }));
+}) satisfies GetStaticPaths;
+
+interface Props {
+	project: CollectionEntry<'proyectos'>;
+}
+
+const { project } = Astro.props;
+const { title, category, summary, cover, coverAlt, url, client, need, solution, steps, gallery, galleryPlaceholders } =
+	project.data;
+const { Content } = await render(project);
+---
+
+<Layout title={title} description={summary} image={cover} imageAlt={coverAlt} type="article">
+	<article>
+		<!-- Encabezado del proyecto -->
+		<header class="intro on-gradient">
+			<div class="container">
+				<nav class="crumbs rise" aria-label="Ruta de navegación">
+					<ol>
+						<li><a href="/">Inicio</a></li>
+						<li><a href="/proyectos">Proyectos</a></li>
+						<li aria-current="page">{title}</li>
+					</ol>
+				</nav>
+				<p class="intro__category rise" style="--delay: 60ms">{category}</p>
+				<h1 class="intro__title rise" style="--delay: 120ms">{title}</h1>
+				<p class="lead intro__lead rise" style="--delay: 180ms">{summary}</p>
+				<p class="intro__site rise" style="--delay: 240ms">
+					{
+						url ? (
+							<Button href={url} variant="light" arrow target="_blank" rel="noopener">
+								Visitar el sitio<span class="visually-hidden"> (se abre en otra pestaña)</span>
+							</Button>
+						) : (
+							<span class="placeholder-text">[ENLACE AL SITIO DE {title.toUpperCase()}]</span>
+						)
+					}
+				</p>
+			</div>
+		</header>
+
+		<div class="container cover rise" style="--delay: 260ms">
+			{
+				cover ? (
+					<Image
+						src={cover}
+						alt={coverAlt ?? ''}
+						widths={[640, 960, 1280, 1600]}
+						sizes="(min-width: 76rem) 72rem, 100vw"
+						loading="eager"
+						class="cover__img"
+					/>
+				) : (
+					<ImagePlaceholder label={`Imagen principal de ${title}`} ratio="16 / 8" class="cover__ph" />
+				)
+			}
+		</div>
+
+		<!-- El cliente y la necesidad -->
+		<section class="section facts" aria-label="Contexto del proyecto">
+			<div class="container facts__grid">
+				<div class="fact reveal">
+					<h2 class="fact__label">El cliente</h2>
+					<p>{client}</p>
+				</div>
+				<div class="fact reveal">
+					<h2 class="fact__label">La necesidad</h2>
+					<p>{need}</p>
+				</div>
+			</div>
+		</section>
+
+		<!-- La solución -->
+		<section class="section on-dark solution" aria-labelledby="solution-title">
+			<div class="container solution__grid">
+				<div class="solution__head reveal">
+					<p class="eyebrow">La solución</p>
+					<h2 id="solution-title" class="section-title">Lo que construimos</h2>
+					<p class="lead">{solution.intro}</p>
+					<Ornament kind="cursors" tone="gradient" class="solution__cursors" />
+				</div>
+				<ul class="features">
+					{
+						solution.features.map((feature) => (
+							<li class="reveal">
+								<svg viewBox="0 0 20 20" width="20" height="20" aria-hidden="true">
+									<path
+										d="M6 14 14 6m0 0H7.5M14 6v6.5"
+										fill="none"
+										stroke="currentColor"
+										stroke-width="2"
+										stroke-linecap="round"
+										stroke-linejoin="round"
+									/>
+								</svg>
+								<span>{feature}</span>
+							</li>
+						))
+					}
+				</ul>
+			</div>
+		</section>
+
+		<!-- Pasos -->
+		{
+			steps && (
+				<section class="section steps" aria-labelledby="steps-title">
+					<div class="container">
+						<div class="reveal">
+							<p class="eyebrow">Proceso</p>
+							<h2 id="steps-title" class="section-title">
+								{steps.title}
+							</h2>
+						</div>
+						<ol class="steps__list">
+							{steps.items.map((step) => (
+								<li class="step reveal">
+									<h3>{step.title}</h3>
+									{step.text && <p>{step.text}</p>}
+								</li>
+							))}
+						</ol>
+					</div>
+				</section>
+			)
+		}
+
+		<!-- Contenido adicional opcional del archivo .md -->
+		<div class="container prose">
+			<Content />
+		</div>
+
+		<!-- Galería -->
+		<section class="section gallery" aria-labelledby="gallery-title">
+			<div class="container">
+				<div class="reveal">
+					<p class="eyebrow">Galería</p>
+					<h2 id="gallery-title" class="section-title">El proyecto en imágenes</h2>
+				</div>
+				<ul class="gallery__grid" role="list">
+					{
+						gallery.length > 0
+							? gallery.map((item) => (
+									<li class:list={['reveal', { 'is-tall': item.tall }]}>
+										<Image
+											src={item.src}
+											alt={item.alt}
+											widths={item.tall ? [360, 560, 780] : [640, 960, 1440, 1920]}
+											sizes={
+												item.tall
+													? '(min-width: 64rem) 22rem, (min-width: 40rem) 40vw, 80vw'
+													: '(min-width: 76rem) 46rem, (min-width: 64rem) 62vw, 100vw'
+											}
+										/>
+									</li>
+								))
+							: galleryPlaceholders.map((label) => (
+									<li class="reveal">
+										<ImagePlaceholder label={label} ratio="4 / 3" />
+									</li>
+								))
+					}
+				</ul>
+				<div class="back reveal">
+					<Button href="/proyectos" variant="outline" back>Volver al portafolio</Button>
+				</div>
+			</div>
+		</section>
+	</article>
+
+	<!-- Llamado final -->
+	<section class="section on-gradient cta" aria-labelledby="cta-title">
+		<Ornament kind="ring" class="cta__ring" />
+		<div class="container cta__inner reveal">
+			<h2 id="cta-title" class="cta__title">¿Quieres la tuya?</h2>
+			<p class="lead">Creamos la página web o la aplicación que tu emprendimiento necesita.</p>
+			<Button href="/#contacto" variant="light" arrow>Hablemos de tu proyecto</Button>
+		</div>
+	</section>
+</Layout>
+
+<style>
+	/* ---------- Encabezado ---------- */
+	.intro {
+		padding-block: clamp(2rem, 1.5rem + 3vw, 4rem) clamp(7rem, 5rem + 10vw, 13rem);
+	}
+
+	.intro .container {
+		display: grid;
+		gap: var(--space-4);
+		justify-items: start;
+	}
+
+	.crumbs ol {
+		list-style: none;
+		display: flex;
+		flex-wrap: wrap;
+		gap: var(--space-2);
+		font-size: var(--text-sm);
+	}
+
+	.crumbs li + li::before {
+		content: '/';
+		margin-right: var(--space-2);
+		opacity: 0.7;
+	}
+
+	.crumbs a {
+		text-underline-offset: 0.2em;
+	}
+
+	.crumbs a:focus-visible,
+	.intro :global(:focus-visible) {
+		box-shadow: 0 0 0 3px var(--color-black), 0 0 0 6px var(--color-white);
+	}
+
+	.intro__category {
+		margin-top: var(--space-8);
+		font-size: var(--text-sm);
+		font-weight: var(--weight-medium);
+		padding: 0.25rem 0.85rem;
+		border: 1.5px solid rgb(255 255 255 / 0.7);
+		border-radius: 999px;
+	}
+
+	.intro__title {
+		font-size: var(--text-3xl);
+		overflow-wrap: anywhere;
+	}
+
+	.intro__lead {
+		max-width: 52ch;
+	}
+
+	.intro__site {
+		margin-top: var(--space-2);
+	}
+
+	/* ---------- Portada ---------- */
+	.cover {
+		margin-top: clamp(-11rem, -4rem - 8vw, -5.5rem);
+		position: relative;
+	}
+
+	.cover__img,
+	.cover :global(.cover__ph) {
+		width: 100%;
+		border-radius: var(--radius-lg);
+		box-shadow: 0 40px 80px -40px rgb(0 0 0 / 0.35);
+	}
+
+	.cover :global(.cover__ph) {
+		background-color: var(--color-white);
+	}
+
+	@media (max-width: 39.99rem) {
+		.cover :global(.cover__ph) {
+			aspect-ratio: 4 / 3 !important;
+		}
+	}
+
+	/* ---------- Cliente y necesidad ---------- */
+	.facts__grid {
+		display: grid;
+		gap: var(--space-12);
+	}
+
+	.fact {
+		display: grid;
+		gap: var(--space-4);
+		align-content: start;
+		padding-top: var(--space-6);
+		border-top: 2px solid var(--color-black);
+	}
+
+	.fact__label {
+		font-size: var(--text-sm);
+		font-weight: var(--weight-medium);
+		letter-spacing: 0.08em;
+		text-transform: uppercase;
+		color: var(--color-purple);
+	}
+
+	.fact p {
+		font-size: var(--text-xl);
+		line-height: 1.5;
+	}
+
+	@media (min-width: 48rem) {
+		.facts__grid {
+			grid-template-columns: repeat(2, 1fr);
+			gap: var(--space-16);
+		}
+	}
+
+	/* ---------- Solución ---------- */
+	.solution__grid {
+		display: grid;
+		gap: var(--space-12);
+	}
+
+	.solution__head {
+		display: grid;
+		gap: var(--space-4);
+		align-content: start;
+	}
+
+	.solution__head .section-title {
+		margin-top: 0;
+	}
+
+	.solution__cursors {
+		width: 6rem;
+		margin-top: var(--space-4);
+	}
+
+	.features {
+		list-style: none;
+		display: grid;
+		gap: var(--space-3);
+	}
+
+	.features li {
+		display: flex;
+		gap: var(--space-4);
+		align-items: flex-start;
+		padding: var(--space-4) var(--space-6);
+		border: 1px solid var(--color-line-dark);
+		border-radius: var(--radius-md);
+		font-weight: var(--weight-medium);
+	}
+
+	.features svg {
+		flex: none;
+		margin-top: 0.2rem;
+		color: var(--color-white);
+		background: var(--gradient-brand);
+		border-radius: 0.4rem;
+		padding: 0.1rem;
+		width: 1.5rem;
+		height: 1.5rem;
+	}
+
+	@media (min-width: 64rem) {
+		.solution__grid {
+			grid-template-columns: 1fr 1.1fr;
+			gap: var(--space-16);
+		}
+	}
+
+	/* ---------- Pasos ---------- */
+	.steps__list {
+		list-style: none;
+		counter-reset: step;
+		display: grid;
+		gap: var(--space-6);
+		margin-top: var(--space-12);
+	}
+
+	.step {
+		counter-increment: step;
+		position: relative;
+		display: grid;
+		gap: var(--space-2);
+		align-content: start;
+		padding-top: var(--space-6);
+		border-top: 1px solid var(--color-line);
+	}
+
+	.step::before {
+		content: counter(step);
+		display: grid;
+		place-items: center;
+		width: 2.75rem;
+		height: 2.75rem;
+		margin-bottom: var(--space-2);
+		border-radius: 1.375rem 1.375rem 0.35rem 0.35rem;
+		background: var(--gradient-brand);
+		color: var(--color-white);
+		font-weight: var(--weight-bold);
+	}
+
+	.step h3 {
+		font-size: var(--text-lg);
+	}
+
+	.step p {
+		color: var(--color-text-muted);
+	}
+
+	@media (min-width: 40rem) {
+		.steps__list {
+			grid-template-columns: repeat(2, 1fr);
+		}
+	}
+
+	@media (min-width: 64rem) {
+		.steps__list {
+			grid-template-columns: repeat(4, 1fr);
+		}
+	}
+
+	/* ---------- Contenido extra ---------- */
+	.prose:empty {
+		display: none;
+	}
+
+	/* ---------- Galería ---------- */
+	.gallery {
+		background: var(--color-surface);
+	}
+
+	.gallery__grid {
+		list-style: none;
+		display: grid;
+		gap: var(--space-6);
+		margin-top: var(--space-12);
+	}
+
+	.gallery__grid img {
+		width: 100%;
+		height: auto;
+		border-radius: var(--radius-md);
+		border: 1px solid var(--color-line);
+		box-shadow: 0 24px 48px -32px rgb(0 0 0 / 0.35);
+		background: var(--color-white);
+	}
+
+	.gallery__grid .is-tall {
+		justify-self: center;
+		width: min(100%, 20rem);
+	}
+
+	.gallery__grid :global(.ph) {
+		background-color: var(--color-white);
+	}
+
+	/* Sin imágenes reales: marcadores en cuadrícula */
+	@media (min-width: 40rem) {
+		.gallery__grid:not(:has(img)) {
+			grid-template-columns: repeat(2, 1fr);
+		}
+	}
+
+	@media (min-width: 64rem) {
+		.gallery__grid:not(:has(img)) {
+			grid-template-columns: repeat(3, 1fr);
+		}
+
+		/* Con capturas: anchas a la izquierda, la vertical a la derecha */
+		.gallery__grid:has(.is-tall) {
+			grid-template-columns: 1.8fr 1fr;
+			align-items: start;
+		}
+
+		.gallery__grid .is-tall {
+			grid-column: 2;
+			grid-row: 1 / span 3;
+			width: 100%;
+			max-width: 22rem;
+		}
+	}
+
+	.back {
+		margin-top: var(--space-12);
+	}
+
+	/* ---------- Llamado final ---------- */
+	.cta {
+		overflow: hidden;
+	}
+
+	.cta__ring {
+		display: none;
+		position: absolute;
+		width: clamp(14rem, 30vw, 26rem);
+		right: clamp(-8rem, -5vw, -3rem);
+		bottom: clamp(-8rem, -5vw, -3rem);
+		color: var(--color-white);
+		opacity: 0.5;
+	}
+
+	@media (min-width: 48rem) {
+		.cta__ring {
+			display: block;
+		}
+	}
+
+	.cta__inner {
+		position: relative;
+		display: grid;
+		gap: var(--space-6);
+		justify-items: start;
+	}
+
+	.cta__title {
+		font-size: var(--text-3xl);
+	}
+
+	.cta :global(:focus-visible) {
+		box-shadow: 0 0 0 3px var(--color-black), 0 0 0 6px var(--color-white);
+	}
+</style>

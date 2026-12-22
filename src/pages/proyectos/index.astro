@@ -1,0 +1,119 @@
+---
+import { getCollection } from 'astro:content';
+import Layout from '../../layouts/Layout.astro';
+import ProjectCard from '../../components/ProjectCard.astro';
+import Ornament from '../../components/Ornament.astro';
+import Button from '../../components/Button.astro';
+
+const projects = (await getCollection('proyectos')).sort((a, b) => a.data.order - b.data.order);
+---
+
+<Layout
+	title="Proyectos"
+	description="Portafolio de Avyra: páginas web personalizadas y aplicaciones nativas que hemos creado para emprendimientos."
+>
+	<section class="intro" aria-labelledby="page-title">
+		<div class="container intro__inner">
+			<div>
+				<p class="eyebrow rise">Portafolio</p>
+				<h1 id="page-title" class="intro__title rise" style="--delay: 80ms">Proyectos</h1>
+				<p class="lead rise" style="--delay: 160ms">
+					Cada proyecto empieza con una necesidad real. Aquí puedes ver lo que hemos construido y cómo lo hicimos.
+				</p>
+			</div>
+			<Ornament kind="arrow" tone="gradient" class="intro__arrow rise" />
+		</div>
+	</section>
+
+	<section class="section grid-section" aria-label="Lista de proyectos">
+		<div class="container">
+			<ul class="grid" role="list">
+				{
+					projects.map((project) => (
+						<li class="reveal">
+							<ProjectCard project={project} headingLevel="h2" />
+						</li>
+					))
+				}
+			</ul>
+
+			<div class="more reveal">
+				<p>¿Tu proyecto podría ser el siguiente?</p>
+				<Button href="/#contacto" variant="primary" arrow>Hablemos</Button>
+			</div>
+		</div>
+	</section>
+</Layout>
+
+<style>
+	.intro {
+		padding-block: clamp(3.5rem, 2rem + 6vw, 7rem) 0;
+	}
+
+	.intro__inner {
+		display: flex;
+		justify-content: space-between;
+		align-items: end;
+		gap: var(--space-8);
+	}
+
+	.intro__inner > div {
+		display: grid;
+		gap: var(--space-4);
+	}
+
+	.intro__title {
+		font-size: var(--text-3xl);
+	}
+
+	.intro__arrow {
+		display: none;
+		width: 6rem;
+	}
+
+	@media (min-width: 48rem) {
+		.intro__arrow {
+			display: block;
+		}
+	}
+
+	.grid-section {
+		padding-top: clamp(2.5rem, 2rem + 3vw, 4rem);
+	}
+
+	.grid {
+		list-style: none;
+		display: grid;
+		gap: var(--space-6);
+	}
+
+	@media (min-width: 40rem) {
+		.grid {
+			grid-template-columns: repeat(2, 1fr);
+		}
+	}
+
+	@media (min-width: 64rem) {
+		.grid {
+			grid-template-columns: repeat(3, 1fr);
+		}
+	}
+
+	.more {
+		margin-top: var(--space-16);
+		padding: var(--space-8);
+		border: 1.5px dashed var(--color-line);
+		border-radius: var(--radius-lg);
+		display: flex;
+		flex-wrap: wrap;
+		align-items: center;
+		justify-content: space-between;
+		gap: var(--space-4);
+	}
+
+	.more p {
+		font-size: var(--text-xl);
+		font-weight: var(--weight-bold);
+		letter-spacing: -0.01em;
+	}
+</style>

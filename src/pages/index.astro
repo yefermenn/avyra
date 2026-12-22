@@ -1,0 +1,630 @@
+---
+import { getCollection } from 'astro:content';
+import { Image } from 'astro:assets';
+import Layout from '../layouts/Layout.astro';
+import Button from '../components/Button.astro';
+import ProjectCard from '../components/ProjectCard.astro';
+import Ornament from '../components/Ornament.astro';
+import ContactList from '../components/ContactList.astro';
+import WhatsAppButton from '../components/WhatsAppButton.astro';
+import isotipo from '../assets/brand/isotipo.png';
+import { site } from '../config/site';
+
+const featured = (await getCollection('proyectos', ({ data }) => data.featured)).sort(
+	(a, b) => a.data.order - b.data.order,
+);
+
+const values = [
+	{ title: 'Funcionalidad', text: 'Cada pantalla tiene una tarea clara y la cumple sin rodeos.' },
+	{ title: 'Propósito', text: 'Partimos de lo que tu negocio necesita, no de una plantilla.' },
+	{ title: 'Eficiencia', text: 'Código limpio y rápido, pensado para crecer contigo.' },
+	{ title: 'Versatilidad', text: 'Soluciones que se adaptan al dispositivo y al momento de tu proyecto.' },
+];
+
+const services = [
+	{
+		title: 'Páginas web personalizadas',
+		text: 'Sitios diseñados desde cero para tu marca, que se ven bien en el celular, la tableta y el computador.',
+		items: [
+			'Diseño a la medida de tu identidad',
+			'Catálogos, formularios y botones de contacto',
+			'Paneles para que actualices tu contenido',
+		],
+	},
+	{
+		title: 'Aplicaciones nativas',
+		text: 'Aplicaciones construidas para el sistema donde van a funcionar, con la fluidez que eso permite.',
+		items: [
+			'Experiencia diseñada desde la idea',
+			'Acceso a las funciones del dispositivo',
+			'Acompañamiento durante todo el desarrollo',
+		],
+	},
+];
+
+const reasons = [
+	{
+		title: 'Un espacio propio',
+		text: 'Las redes sociales cambian sus reglas. Tu página es tuya: tú decides qué se muestra y cómo.',
+	},
+	{
+		title: 'Tu catálogo, siempre disponible',
+		text: 'Tus productos quedan organizados y fáciles de encontrar a cualquier hora, sin perderse entre publicaciones.',
+	},
+	{
+		title: 'Pedidos más sencillos',
+		text: 'Pasos claros y un botón de contacto directo hacen que pedir sea fácil para tus clientes.',
+	},
+	{
+		title: 'Más confianza',
+		text: 'Una página cuidada le muestra a quien te visita que detrás hay un negocio serio.',
+	},
+];
+---
+
+<Layout title={site.name} description={site.description}>
+	<!-- Portada -->
+	<section class="hero on-gradient" aria-labelledby="hero-title">
+		<div class="container hero__inner">
+			<div class="hero__copy">
+				<p class="eyebrow rise">Desarrollo de software</p>
+				<h1 id="hero-title" class="hero__title rise" style="--delay: 80ms">Creamos software a tu medida</h1>
+				<p class="lead rise" style="--delay: 160ms">
+					Páginas web personalizadas y aplicaciones nativas para emprendimientos que quieren dar el siguiente paso.
+				</p>
+				<div class="hero__actions rise" style="--delay: 240ms">
+					<Button href="/proyectos" variant="light" arrow>Ver proyectos</Button>
+					<Button href="#contacto" variant="outline-light">Hablemos</Button>
+				</div>
+				<Ornament kind="quarters" class="hero__quarters rise" />
+			</div>
+
+			<div class="hero__panel rise" style="--delay: 200ms" aria-hidden="true">
+				<span class="hero__bar"></span>
+				<Image src={isotipo} alt="" width={160} densities={[1, 2]} loading="eager" class="hero__iso" />
+				<p class="hero__tagline">El futuro comienza aquí</p>
+				<Ornament kind="arrow" tone="gradient" class="hero__arrow" />
+			</div>
+		</div>
+	</section>
+
+	<!-- Quiénes somos -->
+	<section id="nosotros" class="section about" aria-labelledby="about-title">
+		<Ornament kind="ring" tone="gradient" class="about__ring" />
+		<div class="container">
+			<div class="about__head reveal">
+				<p class="eyebrow">Quiénes somos</p>
+				<h2 id="about-title" class="section-title">Tecnología que transforma, hecha para tu proyecto</h2>
+				<p class="lead">
+					Avyra es una startup de desarrollo de software. Diseñamos y construimos páginas web personalizadas y
+					aplicaciones nativas, con soluciones de alto rendimiento y un trato cercano en cada etapa.
+				</p>
+			</div>
+
+			<ul class="values" aria-label="Nuestros pilares">
+				{
+					values.map((v, i) => (
+						<li class="value reveal">
+							<span class="value__stripe" style={`--i: ${i}`} aria-hidden="true" />
+							<h3>{v.title}</h3>
+							<p>{v.text}</p>
+						</li>
+					))
+				}
+			</ul>
+		</div>
+	</section>
+
+	<!-- Servicios -->
+	<section id="servicios" class="section on-dark services" aria-labelledby="services-title">
+		<div class="container">
+			<div class="services__head reveal">
+				<div>
+					<p class="eyebrow">Servicios</p>
+					<h2 id="services-title" class="section-title">Lo que hacemos</h2>
+				</div>
+				<Ornament kind="cursors" tone="gradient" class="services__cursors" />
+			</div>
+
+			<div class="services__grid">
+				{
+					services.map((s) => (
+						<article class="service reveal">
+							<h3>{s.title}</h3>
+							<p>{s.text}</p>
+							<ul>
+								{s.items.map((item) => (
+									<li>{item}</li>
+								))}
+							</ul>
+						</article>
+					))
+				}
+			</div>
+		</div>
+	</section>
+
+	<!-- Proyectos destacados -->
+	<section class="section featured" aria-labelledby="featured-title">
+		<div class="container">
+			<div class="featured__head reveal">
+				<div>
+					<p class="eyebrow">Portafolio</p>
+					<h2 id="featured-title" class="section-title">Proyectos destacados</h2>
+				</div>
+				<Button href="/proyectos" variant="outline" arrow>Ver todos los proyectos</Button>
+			</div>
+
+			<ul class="featured__grid" role="list">
+				{
+					featured.map((project) => (
+						<li class="reveal">
+							<ProjectCard project={project} />
+						</li>
+					))
+				}
+				<li class="reveal">
+					<div class="next-card">
+						<p class="next-card__title">Tu proyecto puede ser el siguiente</p>
+						<p>Cuéntanos tu idea y la convertimos en una página web o una aplicación a tu medida.</p>
+						<Button href="#contacto" variant="light" arrow>Hablemos</Button>
+					</div>
+				</li>
+			</ul>
+		</div>
+	</section>
+
+	<!-- Por qué una página web -->
+	<section class="section why" aria-labelledby="why-title">
+		<Ornament kind="lines" class="why__lines" />
+		<div class="container why__inner">
+			<div class="why__head reveal">
+				<p class="eyebrow">Para emprendimientos</p>
+				<h2 id="why-title" class="section-title">¿Por qué tu emprendimiento necesita una página web?</h2>
+				<p class="lead">Las redes sociales ayudan a que te encuentren. Tu página web es donde te conocen de verdad.</p>
+			</div>
+
+			<ol class="why__list">
+				{
+					reasons.map((r) => (
+						<li class="reason reveal">
+							<h3>{r.title}</h3>
+							<p>{r.text}</p>
+						</li>
+					))
+				}
+			</ol>
+		</div>
+	</section>
+
+	<!-- Contacto -->
+	<section id="contacto" class="section on-gradient contact" aria-labelledby="contact-title">
+		<div class="container contact__inner">
+			<div class="reveal">
+				<p class="eyebrow">Contacto</p>
+				<h2 id="contact-title" class="contact__title">¿Tienes una idea? Hagámosla realidad.</h2>
+				<p class="lead">Cuéntanos qué necesitas y te respondemos para conversar sobre tu proyecto.</p>
+				<WhatsAppButton />
+				<Ornament kind="quarters" class="contact__quarters" />
+			</div>
+			<div class="contact__card reveal">
+				<Ornament kind="arrow" class="contact__arrow" />
+				<ContactList />
+			</div>
+		</div>
+	</section>
+</Layout>
+
+<style>
+	/* ---------- Portada ---------- */
+	.hero {
+		position: relative;
+		overflow: hidden;
+		padding-block: clamp(3.5rem, 2rem + 8vw, 8rem);
+	}
+
+	.hero__inner {
+		display: grid;
+		gap: var(--space-12);
+		align-items: center;
+	}
+
+	.hero__copy {
+		display: grid;
+		gap: var(--space-6);
+		justify-items: start;
+	}
+
+	.hero__title {
+		font-size: var(--text-3xl);
+		max-width: 12ch;
+		letter-spacing: -0.03em;
+	}
+
+	.hero__actions {
+		display: flex;
+		flex-wrap: wrap;
+		gap: var(--space-3);
+		margin-top: var(--space-2);
+	}
+
+	.hero__quarters {
+		width: 7.5rem;
+		margin-top: var(--space-6);
+		color: var(--color-white);
+		opacity: 0.9;
+	}
+
+	.hero__panel {
+		position: relative;
+		background: var(--color-white);
+		color: var(--color-black);
+		border-radius: var(--radius-lg);
+		padding: var(--space-8);
+		display: grid;
+		gap: var(--space-6);
+		max-width: 26rem;
+		width: 100%;
+		justify-self: center;
+		box-shadow: 0 40px 80px -40px rgb(0 0 0 / 0.45);
+	}
+
+	.hero__bar {
+		display: block;
+		height: 0.75rem;
+		border-radius: 999px;
+		background: var(--gradient-brand);
+		width: 70%;
+	}
+
+	.hero__iso {
+		width: 8rem;
+		height: auto;
+	}
+
+	.hero__tagline {
+		font-size: var(--text-2xl);
+		font-weight: var(--weight-bold);
+		line-height: 1.1;
+		letter-spacing: -0.02em;
+		max-width: 9ch;
+	}
+
+	.hero__arrow {
+		position: absolute;
+		right: var(--space-8);
+		bottom: var(--space-8);
+		width: 3rem;
+	}
+
+	@media (min-width: 60rem) {
+		.hero__inner {
+			grid-template-columns: 1.25fr 1fr;
+		}
+
+		.hero__panel {
+			justify-self: end;
+		}
+	}
+
+	/* ---------- Quiénes somos ---------- */
+	.about {
+		overflow: hidden;
+	}
+
+	.about__ring {
+		position: absolute;
+		width: clamp(12rem, 25vw, 22rem);
+		top: clamp(-4rem, -3vw, -2rem);
+		right: clamp(-6rem, -4vw, -3rem);
+		opacity: 0.9;
+	}
+
+	.about__head {
+		display: grid;
+		gap: var(--space-4);
+		max-width: 46rem;
+	}
+
+	.about__head .section-title {
+		margin-top: 0;
+	}
+
+	.values {
+		list-style: none;
+		display: grid;
+		gap: var(--space-8);
+		margin-top: var(--space-16);
+	}
+
+	.value {
+		display: grid;
+		gap: var(--space-2);
+		align-content: start;
+	}
+
+	.value__stripe {
+		display: block;
+		height: 0.5rem;
+		margin-bottom: var(--space-4);
+		border-radius: 999px;
+		background: var(--gradient-brand);
+		width: calc(100% - var(--i) * 12%);
+	}
+
+	.value h3 {
+		font-size: var(--text-xl);
+	}
+
+	.value p {
+		color: var(--color-text-muted);
+	}
+
+	@media (min-width: 40rem) {
+		.values {
+			grid-template-columns: repeat(2, 1fr);
+		}
+	}
+
+	@media (min-width: 64rem) {
+		.values {
+			grid-template-columns: repeat(4, 1fr);
+		}
+	}
+
+	/* ---------- Servicios ---------- */
+	.services__head {
+		display: flex;
+		justify-content: space-between;
+		align-items: end;
+		gap: var(--space-6);
+	}
+
+	.services__cursors {
+		width: clamp(5rem, 10vw, 8rem);
+	}
+
+	.services__grid {
+		display: grid;
+		gap: var(--space-6);
+		margin-top: var(--space-12);
+	}
+
+	.service {
+		display: grid;
+		gap: var(--space-4);
+		align-content: start;
+		padding: clamp(1.5rem, 1rem + 2vw, 2.5rem);
+		border: 1px solid var(--color-line-dark);
+		border-radius: var(--radius-lg);
+		background: linear-gradient(180deg, #0d0d12, #000);
+	}
+
+	.service h3 {
+		font-size: var(--text-xl);
+	}
+
+	.service p {
+		color: var(--color-text-on-dark-muted);
+	}
+
+	.service ul {
+		list-style: none;
+		display: grid;
+		gap: var(--space-3);
+		margin-top: var(--space-2);
+		padding-top: var(--space-6);
+		border-top: 1px solid var(--color-line-dark);
+	}
+
+	.service li {
+		display: flex;
+		gap: var(--space-3);
+		align-items: baseline;
+	}
+
+	.service li::before {
+		content: '';
+		flex: none;
+		width: 0.55rem;
+		height: 0.55rem;
+		border-radius: 0.55rem 0.55rem 0 0;
+		background: var(--gradient-brand);
+		transform: translateY(-0.05rem);
+	}
+
+	@media (min-width: 48rem) {
+		.services__grid {
+			grid-template-columns: repeat(2, 1fr);
+		}
+	}
+
+	/* ---------- Destacados ---------- */
+	.featured__head {
+		display: flex;
+		flex-wrap: wrap;
+		justify-content: space-between;
+		align-items: end;
+		gap: var(--space-6);
+	}
+
+	.featured__grid {
+		list-style: none;
+		display: grid;
+		gap: var(--space-6);
+		margin-top: var(--space-12);
+	}
+
+	@media (min-width: 48rem) {
+		.featured__grid {
+			grid-template-columns: repeat(2, 1fr);
+		}
+	}
+
+	@media (min-width: 64rem) {
+		.featured__grid {
+			grid-template-columns: repeat(3, 1fr);
+		}
+	}
+
+	.next-card {
+		height: 100%;
+		min-height: 16rem;
+		display: flex;
+		flex-direction: column;
+		align-items: flex-start;
+		justify-content: flex-end;
+		gap: var(--space-4);
+		padding: var(--space-8);
+		border-radius: var(--radius-lg);
+		background: var(--color-black);
+		color: var(--color-text-on-dark-muted);
+	}
+
+	.next-card__title {
+		font-size: var(--text-xl);
+		font-weight: var(--weight-bold);
+		line-height: 1.2;
+		color: var(--color-white);
+		max-width: 14ch;
+	}
+
+	.next-card :global(:focus-visible) {
+		box-shadow: var(--focus-ring-dark);
+	}
+
+	/* ---------- Por qué una página web ---------- */
+	.why {
+		background: var(--color-surface);
+		overflow: hidden;
+	}
+
+	.why__lines {
+		display: none;
+		position: absolute;
+		left: 0;
+		bottom: var(--space-12);
+		width: clamp(8rem, 18vw, 14rem);
+		color: var(--color-purple);
+		opacity: 0.35;
+	}
+
+	.why__inner {
+		display: grid;
+		gap: var(--space-12);
+	}
+
+	.why__head {
+		display: grid;
+		gap: var(--space-4);
+		align-content: start;
+	}
+
+	.why__head .section-title {
+		margin-top: 0;
+	}
+
+	.why__list {
+		list-style: none;
+		counter-reset: reason;
+		display: grid;
+		gap: var(--space-4);
+	}
+
+	.reason {
+		counter-increment: reason;
+		display: grid;
+		gap: var(--space-2);
+		padding: var(--space-6);
+		background: var(--color-white);
+		border-radius: var(--radius-md);
+		border: 1px solid var(--color-line);
+	}
+
+	.reason::before {
+		content: counter(reason, decimal-leading-zero);
+		font-size: var(--text-sm);
+		font-weight: var(--weight-bold);
+		color: var(--color-purple);
+	}
+
+	.reason h3 {
+		font-size: var(--text-lg);
+	}
+
+	.reason p {
+		color: var(--color-text-muted);
+	}
+
+	@media (min-width: 40rem) {
+		.why__list {
+			grid-template-columns: repeat(2, 1fr);
+		}
+	}
+
+	@media (min-width: 64rem) {
+		.why__lines {
+			display: block;
+		}
+
+		.why__inner {
+			grid-template-columns: 1fr 1.4fr;
+			gap: var(--space-16);
+		}
+
+		.why__head {
+			position: sticky;
+			top: calc(var(--header-h) + var(--space-8));
+		}
+	}
+
+	/* ---------- Contacto ---------- */
+	.contact__inner {
+		display: grid;
+		gap: var(--space-12);
+		align-items: center;
+	}
+
+	.contact__inner > div:first-child {
+		display: grid;
+		gap: var(--space-4);
+		justify-items: start;
+	}
+
+	.contact__title {
+		font-size: var(--text-2xl);
+		max-width: 16ch;
+	}
+
+	.contact__quarters {
+		width: 7.5rem;
+		margin-top: var(--space-4);
+		color: var(--color-white);
+	}
+
+	.contact__card {
+		position: relative;
+		padding: clamp(1.5rem, 1rem + 2vw, 2.5rem);
+		border: 1px solid rgb(255 255 255 / 0.5);
+		border-radius: var(--radius-lg);
+		background: rgb(0 0 0 / 0.18);
+	}
+
+	.contact__arrow {
+		position: absolute;
+		top: var(--space-6);
+		right: var(--space-6);
+		width: 2.25rem;
+		color: var(--color-white);
+	}
+
+	.contact :global(:focus-visible) {
+		box-shadow: 0 0 0 3px var(--color-black), 0 0 0 6px var(--color-white);
+	}
+
+	@media (min-width: 48rem) {
+		.contact__inner {
+			grid-template-columns: 1.2fr 1fr;
+		}
+	}
+</style>

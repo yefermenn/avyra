@@ -1,0 +1,148 @@
+---
+import type { CollectionEntry } from 'astro:content';
+import { Image } from 'astro:assets';
+import ImagePlaceholder from './ImagePlaceholder.astro';
+
+interface Props {
+	project: CollectionEntry<'proyectos'>;
+	/** Nivel del encabezado según la página donde se use. */
+	headingLevel?: 'h2' | 'h3';
+}
+
+const { project, headingLevel: Heading = 'h3' } = Astro.props;
+const { title, category, summary, cover, coverAlt } = project.data;
+const href = `/proyectos/${project.id}`;
+---
+
+<article class="card">
+	<a class="card__link" href={href}>
+		<div class="card__media">
+			{
+				cover ? (
+					<Image
+						src={cover}
+						alt={coverAlt ?? ''}
+						widths={[400, 640, 960]}
+						sizes="(min-width: 64rem) 36rem, (min-width: 48rem) 50vw, 100vw"
+					/>
+				) : (
+					<ImagePlaceholder label={`Portada de ${title}`} />
+				)
+			}
+		</div>
+		<div class="card__body">
+			<p class="card__category">{category}</p>
+			<Heading class="card__title">{title}</Heading>
+			<p class="card__summary">{summary}</p>
+			<span class="card__cta" aria-hidden="true">
+				Ver proyecto
+				<svg viewBox="0 0 20 20" width="18" height="18">
+					<path d="M6 14 14 6m0 0H7.5M14 6v6.5" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"></path>
+				</svg>
+			</span>
+		</div>
+	</a>
+</article>
+
+<style>
+	.card {
+		height: 100%;
+	}
+
+	.card__link {
+		display: flex;
+		flex-direction: column;
+		height: 100%;
+		text-decoration: none;
+		color: inherit;
+		background: var(--color-white);
+		border: 1px solid var(--color-line);
+		border-radius: var(--radius-lg);
+		padding: var(--space-3);
+		overflow: hidden;
+	}
+
+	.card__link:focus-visible {
+		border-radius: var(--radius-lg);
+		border-color: transparent;
+	}
+
+	.card__media {
+		border-radius: calc(var(--radius-lg) - var(--space-3));
+		overflow: hidden;
+	}
+
+	.card__media img {
+		width: 100%;
+		aspect-ratio: 16 / 10;
+		object-fit: cover;
+	}
+
+	.card__media :global(.ph) {
+		border-radius: calc(var(--radius-lg) - var(--space-3));
+	}
+
+	.card__body {
+		display: flex;
+		flex-direction: column;
+		gap: var(--space-2);
+		flex: 1;
+		padding: var(--space-4) var(--space-3) var(--space-3);
+	}
+
+	.card__category {
+		align-self: flex-start;
+		font-size: 0.8125rem;
+		font-weight: var(--weight-medium);
+		color: var(--color-purple);
+		background: rgb(145 40 255 / 0.08);
+		padding: 0.2rem 0.7rem;
+		border-radius: 999px;
+	}
+
+	.card__title {
+		font-size: var(--text-xl);
+		margin-top: var(--space-1);
+	}
+
+	.card__summary {
+		color: var(--color-text-muted);
+	}
+
+	.card__cta {
+		margin-top: auto;
+		padding-top: var(--space-4);
+		display: inline-flex;
+		align-items: center;
+		gap: var(--space-2);
+		font-weight: var(--weight-medium);
+	}
+
+	@media (prefers-reduced-motion: no-preference) {
+		.card__link {
+			transition:
+				transform 0.35s var(--ease-out),
+				box-shadow 0.35s var(--ease-out),
+				border-color 0.35s;
+		}
+
+		.card__media img,
+		.card__cta svg {
+			transition: transform 0.5s var(--ease-out);
+		}
+
+		.card__link:hover {
+			transform: translateY(-4px);
+			border-color: transparent;
+			box-shadow: 0 24px 48px -24px rgb(73 103 252 / 0.45);
+		}
+
+		.card__link:hover img {
+			transform: scale(1.03);
+		}
+
+		.card__link:hover .card__cta svg {
+			transform: translate(2px, -2px);
+		}
+	}
+</style>

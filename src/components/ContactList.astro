@@ -1,0 +1,82 @@
+---
+import { site, whatsappUrl } from '../config/site';
+
+const { whatsapp, email, instagram } = site.contact;
+
+const items = [
+	{
+		label: 'WhatsApp',
+		href: whatsappUrl,
+		text: whatsapp?.replace(/^(\d{2})(\d{3})(\d{3})(\d{4})$/, '+$1 $2 $3 $4') ?? null,
+		placeholder: '[NÚMERO DE WHATSAPP]',
+	},
+	{
+		label: 'Correo',
+		href: email ? `mailto:${email}` : null,
+		text: email,
+		placeholder: '[CORREO DE CONTACTO]',
+	},
+	{
+		label: 'Instagram',
+		href: instagram,
+		text: instagram?.replace(/^https?:\/\/(www\.)?instagram\.com\//, '@').replace(/\/$/, ''),
+		placeholder: '[ENLACE DE INSTAGRAM]',
+	},
+];
+
+interface Props {
+	class?: string;
+}
+---
+
+<dl class:list={['contact', Astro.props.class]}>
+	{
+		items.map((item) => (
+			<div class="contact__row">
+				<dt>{item.label}</dt>
+				<dd>
+					{item.href ? (
+						item.href.startsWith('http') ? (
+							<a href={item.href} target="_blank" rel="noopener">
+								{item.text}
+								<span class="visually-hidden"> (se abre en otra pestaña)</span>
+							</a>
+						) : (
+							<a href={item.href}>{item.text}</a>
+						)
+					) : (
+						<span class="placeholder-text">{item.placeholder}</span>
+					)}
+				</dd>
+			</div>
+		))
+	}
+</dl>
+
+<style>
+	.contact {
+		margin: 0;
+		display: grid;
+		gap: var(--space-4);
+	}
+
+	.contact__row {
+		display: grid;
+		gap: var(--space-1);
+	}
+
+	dt {
+		font-size: var(--text-sm);
+		font-weight: var(--weight-medium);
+		opacity: 0.8;
+	}
+
+	dd {
+		margin: 0;
+		font-weight: var(--weight-medium);
+	}
+
+	a {
+		text-underline-offset: 0.2em;
+	}
+</style>

@@ -1,0 +1,47 @@
+---
+import Layout from '../layouts/Layout.astro';
+import Button from '../components/Button.astro';
+import Ornament from '../components/Ornament.astro';
+---
+
+<Layout title="Página no encontrada" description="La página que buscas no existe o cambió de dirección.">
+	<section class="section notfound">
+		<div class="container notfound__inner">
+			<Ornament kind="cursors" tone="gradient" class="notfound__cursors" />
+			<p class="eyebrow">Error 404</p>
+			<h1 class="notfound__title">No encontramos esta página</h1>
+			<p class="lead">Puede que la dirección haya cambiado o que ya no exista.</p>
+			<div class="notfound__actions">
+				<Button href="/" variant="primary">Ir al inicio</Button>
+				<Button href="/proyectos" variant="outline" arrow>Ver proyectos</Button>
+			</div>
+		</div>
+	</section>
+</Layout>
+
+<style>
+	.notfound__inner {
+		display: grid;
+		gap: var(--space-4);
+		justify-items: start;
+		min-height: 50vh;
+		align-content: center;
+	}
+
+	.notfound__cursors {
+		width: 6rem;
+		margin-bottom: var(--space-4);
+	}
+
+	.notfound__title {
+		font-size: var(--text-3xl);
+		max-width: 14ch;
+	}
+
+	.notfound__actions {
+		display: flex;
+		flex-wrap: wrap;
+		gap: var(--space-3);
+		margin-top: var(--space-4);
+	}
+</style>

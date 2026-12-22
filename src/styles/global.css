@@ -1,0 +1,276 @@
+/* ==========================================================
+   Avyra · estilos globales
+   Colores, tipografía y espaciado como variables.
+   ========================================================== */
+
+:root {
+	/* Marca */
+	--color-purple: #9128ff; /* Innovate Purple, principal */
+	--color-blue: #4967fc; /* Trust Blue */
+	--color-black: #000000; /* Core Black */
+	--color-white: #ffffff; /* Pure White */
+
+	/* Degradado a 45°: morado abajo a la izquierda → azul arriba a la derecha */
+	--gradient-brand: linear-gradient(45deg, var(--color-purple) 0%, var(--color-blue) 100%);
+
+	/* Neutros de apoyo (derivados del negro y el blanco) */
+	--color-text: var(--color-black);
+	--color-text-muted: #4a4a55; /* 8.9:1 sobre blanco */
+	--color-text-on-dark-muted: #c4c4cc; /* 11:1 sobre negro */
+	--color-line: #e4e4ea;
+	--color-line-dark: #2a2a30;
+	--color-surface: #f6f5fa;
+
+	/* Foco visible */
+	--focus-ring: 0 0 0 3px var(--color-white), 0 0 0 6px var(--color-purple);
+	--focus-ring-dark: 0 0 0 3px var(--color-black), 0 0 0 6px var(--color-white);
+
+	/* Tipografía */
+	--font-sans: 'Poppins', system-ui, -apple-system, 'Segoe UI', Roboto, sans-serif;
+	--weight-regular: 400;
+	--weight-medium: 500;
+	--weight-bold: 700;
+
+	--text-sm: 0.875rem;
+	--text-base: 1rem;
+	--text-lg: clamp(1.0625rem, 1rem + 0.3vw, 1.25rem);
+	--text-xl: clamp(1.25rem, 1.1rem + 0.6vw, 1.5rem);
+	--text-2xl: clamp(1.625rem, 1.3rem + 1.4vw, 2.375rem);
+	--text-3xl: clamp(2.25rem, 1.6rem + 3vw, 4.25rem);
+
+	/* Espaciado */
+	--space-1: 0.25rem;
+	--space-2: 0.5rem;
+	--space-3: 0.75rem;
+	--space-4: 1rem;
+	--space-6: 1.5rem;
+	--space-8: 2rem;
+	--space-12: 3rem;
+	--space-16: 4rem;
+	--section-y: clamp(4.5rem, 3rem + 7vw, 9rem);
+
+	--container: 72rem;
+	--gutter: clamp(1.25rem, 0.75rem + 2.5vw, 2.5rem);
+
+	--radius-sm: 0.5rem;
+	--radius-md: 1rem;
+	--radius-lg: 1.5rem;
+
+	--ease-out: cubic-bezier(0.22, 1, 0.36, 1);
+	--header-h: 4.5rem;
+}
+
+/* ---------- Base ---------- */
+
+*,
+*::before,
+*::after {
+	box-sizing: border-box;
+}
+
+html {
+	-webkit-text-size-adjust: 100%;
+	text-size-adjust: 100%;
+	scroll-padding-top: calc(var(--header-h) + 1rem);
+}
+
+@media (prefers-reduced-motion: no-preference) {
+	html {
+		scroll-behavior: smooth;
+	}
+}
+
+body {
+	margin: 0;
+	font-family: var(--font-sans);
+	font-weight: var(--weight-regular);
+	font-size: var(--text-base);
+	line-height: 1.65;
+	color: var(--color-text);
+	background: var(--color-white);
+	-webkit-font-smoothing: antialiased;
+	text-rendering: optimizeLegibility;
+}
+
+h1,
+h2,
+h3,
+h4 {
+	font-weight: var(--weight-bold);
+	line-height: 1.1;
+	letter-spacing: -0.02em;
+	margin: 0;
+	text-wrap: balance;
+}
+
+p {
+	margin: 0;
+	text-wrap: pretty;
+}
+
+ul,
+ol {
+	margin: 0;
+	padding: 0;
+}
+
+img,
+svg {
+	display: block;
+	max-width: 100%;
+	height: auto;
+}
+
+a {
+	color: inherit;
+}
+
+:focus-visible {
+	outline: none;
+	box-shadow: var(--focus-ring);
+	border-radius: var(--radius-sm);
+}
+
+.on-dark :focus-visible {
+	box-shadow: var(--focus-ring-dark);
+}
+
+::selection {
+	background: var(--color-purple);
+	color: var(--color-white);
+}
+
+/* ---------- Utilidades ---------- */
+
+.container {
+	width: 100%;
+	max-width: calc(var(--container) + var(--gutter) * 2);
+	margin-inline: auto;
+	padding-inline: var(--gutter);
+}
+
+.section {
+	padding-block: var(--section-y);
+	position: relative;
+}
+
+.on-dark {
+	background: var(--color-black);
+	color: var(--color-white);
+}
+
+.on-gradient {
+	background: var(--gradient-brand);
+	color: var(--color-white);
+}
+
+.eyebrow {
+	display: inline-flex;
+	align-items: center;
+	gap: var(--space-2);
+	font-size: var(--text-sm);
+	font-weight: var(--weight-medium);
+	letter-spacing: 0.08em;
+	text-transform: uppercase;
+	color: var(--color-purple);
+}
+
+.eyebrow::before {
+	content: '';
+	width: 1.75rem;
+	height: 2px;
+	background: currentColor;
+}
+
+.on-dark .eyebrow,
+.on-gradient .eyebrow {
+	color: var(--color-white);
+}
+
+.section-title {
+	font-size: var(--text-2xl);
+	margin-top: var(--space-4);
+	max-width: 22ch;
+}
+
+.lead {
+	font-size: var(--text-lg);
+	color: var(--color-text-muted);
+	max-width: 60ch;
+}
+
+.on-dark .lead {
+	color: var(--color-text-on-dark-muted);
+}
+
+.on-gradient .lead {
+	color: var(--color-white);
+}
+
+.visually-hidden {
+	position: absolute !important;
+	width: 1px;
+	height: 1px;
+	padding: 0;
+	margin: -1px;
+	overflow: hidden;
+	clip: rect(0 0 0 0);
+	white-space: nowrap;
+	border: 0;
+}
+
+.skip-link {
+	position: absolute;
+	left: var(--space-4);
+	top: -10rem;
+	z-index: 100;
+	padding: var(--space-3) var(--space-4);
+	background: var(--color-black);
+	color: var(--color-white);
+	font-weight: var(--weight-medium);
+	border-radius: var(--radius-sm);
+	text-decoration: none;
+}
+
+.skip-link:focus {
+	top: var(--space-4);
+}
+
+/* Texto marcador: dato que falta y debe completarse */
+.placeholder-text {
+	display: inline-block;
+	padding: 0.05em 0.45em;
+	border: 1.5px dashed currentColor;
+	border-radius: 0.35em;
+	font-weight: var(--weight-medium);
+	font-size: 0.95em;
+}
+
+/* ---------- Animaciones sutiles ---------- */
+
+@media (prefers-reduced-motion: no-preference) {
+	@keyframes rise {
+		from {
+			opacity: 0;
+			transform: translateY(1.25rem);
+		}
+		to {
+			opacity: 1;
+			transform: none;
+		}
+	}
+
+	.rise {
+		animation: rise 0.8s var(--ease-out) both;
+		animation-delay: var(--delay, 0ms);
+	}
+
+	/* Aparición al hacer scroll, solo en navegadores que la soportan (sin JS) */
+	@supports (animation-timeline: view()) {
+		.reveal {
+			animation: rise linear both;
+			animation-timeline: view();
+			animation-range: entry 0% entry 40%;
+		}
+	}
+}

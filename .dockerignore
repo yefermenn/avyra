@@ -1,0 +1,14 @@
+node_modules
+dist
+.astro
+.git
+.vscode
+brandboard
+skills-main
+npm-debug.log*
+.env
+.env.*
+Dockerfile
+docker-compose.yml
+.dockerignore
+README.md

@@ -1,0 +1,191 @@
+---
+import { Image } from 'astro:assets';
+import logo from '../assets/brand/logo-sobre-blanco.png';
+import { nav } from '../config/site';
+
+const path = Astro.url.pathname.replace(/\/$/, '') || '/';
+
+// Solo marca como actual las páginas reales, no los anclajes del inicio.
+const isCurrent = (href: string) => {
+	if (href.includes('#')) return false;
+	if (href === '/') return path === '/';
+	return path === href || path.startsWith(`${href}/`);
+};
+---
+
+<header class="header">
+	<div class="container header__inner">
+		<a class="header__brand" href="/">
+			<Image src={logo} alt="Avyra" width={124} densities={[1, 2]} loading="eager" fetchpriority="high" />
+			<span class="visually-hidden">, ir al inicio</span>
+		</a>
+
+		<nav class="nav nav--desktop" aria-label="Principal">
+			<ul>
+				{
+					nav.map((item) => (
+						<li>
+							<a href={item.href} aria-current={isCurrent(item.href) ? 'page' : undefined}>
+								{item.label}
+							</a>
+						</li>
+					))
+				}
+			</ul>
+		</nav>
+
+		<details class="nav nav--mobile">
+			<summary>
+				<span>Menú</span>
+				<svg viewBox="0 0 24 24" width="22" height="22" aria-hidden="true">
+					<path d="M4 7h16M4 12h16M4 17h10" stroke="currentColor" stroke-width="2" stroke-linecap="round" fill="none"></path>
+				</svg>
+			</summary>
+			<nav aria-label="Principal (móvil)">
+				<ul>
+					{
+						nav.map((item) => (
+							<li>
+								<a href={item.href} aria-current={isCurrent(item.href) ? 'page' : undefined}>
+									{item.label}
+								</a>
+							</li>
+						))
+					}
+				</ul>
+			</nav>
+		</details>
+	</div>
+</header>
+
+<style>
+	.header {
+		position: sticky;
+		top: 0;
+		z-index: 50;
+		background: rgb(255 255 255 / 0.92);
+		backdrop-filter: saturate(1.4) blur(12px);
+		-webkit-backdrop-filter: saturate(1.4) blur(12px);
+		border-bottom: 1px solid var(--color-line);
+	}
+
+	.header__inner {
+		height: var(--header-h);
+		display: flex;
+		align-items: center;
+		justify-content: space-between;
+		gap: var(--space-6);
+	}
+
+	.header__brand {
+		display: block;
+		padding: var(--space-1);
+		margin-left: calc(var(--space-1) * -1);
+	}
+
+	.header__brand img {
+		width: 124px;
+		height: auto;
+	}
+
+	.nav ul {
+		list-style: none;
+	}
+
+	.nav a {
+		display: block;
+		text-decoration: none;
+		font-weight: var(--weight-medium);
+		color: var(--color-text);
+	}
+
+	.nav a[aria-current='page'] {
+		color: var(--color-purple);
+	}
+
+	/* ----- Móvil ----- */
+	.nav--desktop {
+		display: none;
+	}
+
+	.nav--mobile summary {
+		list-style: none;
+		cursor: pointer;
+		display: inline-flex;
+		align-items: center;
+		gap: var(--space-2);
+		min-height: 44px;
+		padding: var(--space-2) var(--space-3);
+		margin-right: calc(var(--space-3) * -1);
+		font-weight: var(--weight-medium);
+		border-radius: var(--radius-sm);
+	}
+
+	.nav--mobile summary::-webkit-details-marker {
+		display: none;
+	}
+
+	.nav--mobile nav {
+		position: absolute;
+		inset-inline: 0;
+		top: var(--header-h);
+		background: var(--color-white);
+		border-bottom: 1px solid var(--color-line);
+		box-shadow: 0 24px 40px -24px rgb(0 0 0 / 0.25);
+		padding: var(--space-2) var(--gutter) var(--space-6);
+	}
+
+	.nav--mobile li + li {
+		border-top: 1px solid var(--color-line);
+	}
+
+	.nav--mobile a {
+		padding: var(--space-4) 0;
+		font-size: var(--text-lg);
+	}
+
+	/* ----- Tablet y escritorio ----- */
+	@media (min-width: 48rem) {
+		.nav--mobile {
+			display: none;
+		}
+
+		.nav--desktop {
+			display: block;
+		}
+
+		.nav--desktop ul {
+			display: flex;
+			gap: var(--space-2);
+		}
+
+		.nav--desktop a {
+			position: relative;
+			padding: var(--space-2) var(--space-3);
+			font-size: var(--text-sm);
+		}
+
+		.nav--desktop a::after {
+			content: '';
+			position: absolute;
+			left: var(--space-3);
+			right: var(--space-3);
+			bottom: 0.2rem;
+			height: 2px;
+			background: var(--gradient-brand);
+			transform: scaleX(0);
+			transform-origin: left;
+		}
+
+		.nav--desktop a:hover::after,
+		.nav--desktop a[aria-current='page']::after {
+			transform: scaleX(1);
+		}
+	}
+
+	@media (min-width: 48rem) and (prefers-reduced-motion: no-preference) {
+		.nav--desktop a::after {
+			transition: transform 0.3s var(--ease-out);
+		}
+	}
+</style>

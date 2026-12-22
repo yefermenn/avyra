@@ -1,0 +1,124 @@
+---
+import { Image } from 'astro:assets';
+import logo from '../assets/brand/logo-sobre-negro.png';
+import ContactList from './ContactList.astro';
+import { nav, site } from '../config/site';
+
+const year = new Date().getFullYear();
+---
+
+<footer class="footer on-dark">
+	<div class="container">
+		<div class="footer__grid">
+			<div class="footer__brand">
+				<a href="/" class="footer__logo">
+					<Image src={logo} alt="Avyra" width={140} densities={[1, 2]} />
+					<span class="visually-hidden">, ir al inicio</span>
+				</a>
+				<p>Soluciones tecnológicas de alto rendimiento: páginas web personalizadas y aplicaciones nativas.</p>
+			</div>
+
+			<nav aria-label="Pie de página">
+				<h2 class="footer__heading">Navegación</h2>
+				<ul>
+					{
+						nav.map((item) => (
+							<li>
+								<a href={item.href}>{item.label}</a>
+							</li>
+						))
+					}
+				</ul>
+			</nav>
+
+			<div>
+				<h2 class="footer__heading">Contacto</h2>
+				<ContactList />
+			</div>
+		</div>
+
+		<div class="footer__bottom">
+			<p>© {year} {site.name}. Todos los derechos reservados.</p>
+			<p>El futuro comienza aquí.</p>
+		</div>
+	</div>
+</footer>
+
+<style>
+	.footer {
+		/* Espacio extra abajo para que el botón flotante de WhatsApp no tape el texto */
+		padding-block: var(--space-16) calc(var(--space-8) + 4.5rem);
+		color: var(--color-text-on-dark-muted);
+	}
+
+	.footer__grid {
+		display: grid;
+		gap: var(--space-12);
+	}
+
+	.footer__brand {
+		display: grid;
+		gap: var(--space-4);
+		max-width: 22rem;
+	}
+
+	.footer__logo {
+		justify-self: start;
+		display: block;
+		padding: var(--space-1);
+		margin-left: calc(var(--space-1) * -1);
+	}
+
+	.footer__logo img {
+		width: 140px;
+		height: auto;
+	}
+
+	.footer__heading {
+		font-size: var(--text-sm);
+		font-weight: var(--weight-medium);
+		letter-spacing: 0.08em;
+		text-transform: uppercase;
+		color: var(--color-white);
+		margin-bottom: var(--space-4);
+	}
+
+	ul {
+		list-style: none;
+		display: grid;
+		gap: var(--space-2);
+	}
+
+	nav a {
+		text-decoration: none;
+		display: inline-block;
+		padding-block: var(--space-1);
+	}
+
+	nav a:hover {
+		color: var(--color-white);
+		text-decoration: underline;
+		text-underline-offset: 0.25em;
+	}
+
+	.footer :global(a) {
+		color: inherit;
+	}
+
+	.footer__bottom {
+		margin-top: var(--space-16);
+		padding-top: var(--space-6);
+		border-top: 1px solid var(--color-line-dark);
+		display: flex;
+		flex-wrap: wrap;
+		justify-content: space-between;
+		gap: var(--space-2) var(--space-6);
+		font-size: var(--text-sm);
+	}
+
+	@media (min-width: 48rem) {
+		.footer__grid {
+			grid-template-columns: 1.6fr 1fr 1.2fr;
+		}
+	}
+</style>
