@@ -1,22 +1,26 @@
-# Avyra detrás de Nginx Proxy Manager.
-# El contenedor no publica puertos: NPM lo alcanza por la red compartida
-# usando el nombre "avyra" y el puerto 80.
+# Avyra desplegado con Coolify, detrás de Nginx Proxy Manager (NPM).
+# El contenedor no publica puertos en el host: NPM lo alcanza por la red
+# externa "npm-red" usando el host "avyra" y el puerto 80.
 services:
   avyra:
     build:
       context: .
+      dockerfile: Dockerfile
       args:
         SITE_URL: https://avyra.cuenta.dpdns.org
     image: avyra-web:latest
+    # Coolify reemplaza container_name por "avyra-<uuid>"; el alias de red de
+    # abajo es el nombre estable que debe usarse en NPM.
     container_name: avyra
     restart: unless-stopped
+    expose:
+      - "80"
     networks:
-      - proxy
+      npm-red:
+        aliases:
+          - avyra
 
 networks:
-  proxy:
-    # Nombre de la red donde está Nginx Proxy Manager. Revísalo con:
-    #   docker network ls
-    # y ajústalo con la variable NPM_NETWORK si no es "npm_default".
-    name: ${NPM_NETWORK:-npm_default}
+  npm-red:
+    name: npm-red
     external: true

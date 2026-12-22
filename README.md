@@ -20,14 +20,15 @@ npx astro check              # revisa tipos
   Con `featured: true` aparece en el inicio. Las capturas verticales llevan `tall: true`.
 - **Marca:** logos en `src/assets/brand/` (copias sin modificar de `brandboard/`), colores y tipografía en `src/styles/global.css`.
 
-## Despliegue (Docker + Nginx Proxy Manager + Cloudflare)
+## Despliegue (Coolify + Nginx Proxy Manager + Cloudflare)
 
-El contenedor compila el sitio y lo sirve con nginx en el puerto 80, sin publicar puertos.
-Nginx Proxy Manager (NPM) lo alcanza por la red Docker que comparten.
+Coolify solo compila y levanta el contenedor (sin su proxy ni su SSL). El sitio se sirve con nginx en el
+puerto 80, sin publicar puertos; Nginx Proxy Manager (NPM) lo alcanza por la red Docker externa `npm-red`.
 
-1. **Red:** busca la red de NPM con `docker network ls`. Si no se llama `npm_default`:
-   `export NPM_NETWORK=nombre_de_la_red`
-2. **Levantar:** `docker compose up -d --build`
+1. **Red:** `npm-red` debe existir en el servidor de despliegue y NPM debe estar conectado a ella
+   (`docker network inspect npm-red`).
+2. **Coolify:** crea la aplicación desde el repositorio con *Build Pack* **Docker Compose** y
+   *Docker Compose Location* `/docker-compose.yml`. Deja el campo de dominio vacío.
 3. **Nginx Proxy Manager:** *Proxy Hosts → Add Proxy Host*
    - Domain: `avyra.cuenta.dpdns.org`
    - Scheme `http`, Forward Hostname `avyra`, Forward Port `80`
@@ -36,4 +37,6 @@ Nginx Proxy Manager (NPM) lo alcanza por la red Docker que comparten.
 4. **Cloudflare:** registro `A` (o `CNAME`) `avyra` apuntando al servidor. Con el proxy (nube naranja)
    activo, usa SSL/TLS en modo **Full (strict)**.
 
-Para actualizar el sitio: `git pull && docker compose up -d --build`.
+`avyra` es un alias de red: Coolify renombra el contenedor a `avyra-<uuid>`, pero el alias no cambia.
+
+Para actualizar el sitio: *Redeploy* en Coolify. Sin Coolify: `docker compose up -d --build`.
